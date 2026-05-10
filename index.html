@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Mapper — Interaktywne mapowanie punktów</title>
+  <meta name="description" content="Narzędzie do mapowania interaktywnych punktów na obrazkach. Wgraj obraz, klikaj, opisuj i generuj kod." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+        </svg>
+        <span>Image <strong>Mapper</strong></span>
+      </div>
+      <nav class="header-actions">
+        <button id="btn-import-json" class="btn btn-ghost" title="Importuj projekt z JSON">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Import
+        </button>
+        <button id="btn-export-json" class="btn btn-ghost" title="Eksportuj projekt jako JSON">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Export
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════ MAIN LAYOUT ═══════════════════════════ -->
+  <main id="app-main">
+    <!-- ──── LEFT: Canvas area ──── -->
+    <section id="canvas-section">
+      <!-- Upload overlay (shown when no image) -->
+      <div id="upload-zone" class="upload-zone">
+        <div class="upload-zone-inner">
+          <div class="upload-icon">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <h2>Wgraj obrazek</h2>
+          <p>Przeciągnij plik tutaj lub kliknij, aby wybrać</p>
+          <p class="upload-hint">PNG, JPG, WEBP, SVG — max 20 MB</p>
+          <input type="file" id="file-input" accept="image/*" hidden />
+        </div>
+      </div>
+
+      <!-- Image canvas (shown after upload) -->
+      <div id="image-canvas" class="image-canvas hidden">
+        <div id="image-wrapper" class="image-wrapper">
+          <img id="base-image" alt="Mapowany obraz" />
+          <!-- Hotspots are injected here dynamically -->
+        </div>
+      </div>
+
+      <!-- Toolbar below canvas -->
+      <div id="canvas-toolbar" class="canvas-toolbar hidden">
+        <div class="toolbar-left">
+          <button id="btn-change-image" class="btn btn-sm btn-outline" title="Zmień obrazek">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Zmień obraz
+          </button>
+          <span id="image-dimensions" class="toolbar-info"></span>
+        </div>
+        <div class="toolbar-center">
+          <span class="toolbar-tip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Kliknij na obrazek, aby dodać punkt
+          </span>
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-zoom-in" class="btn btn-icon" title="Powiększ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+          <span id="zoom-level" class="toolbar-info">100%</span>
+          <button id="btn-zoom-out" class="btn btn-icon" title="Pomniejsz"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+          <button id="btn-zoom-reset" class="btn btn-icon" title="Resetuj zoom">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──── RIGHT: Points panel ──── -->
+    <aside id="points-panel" class="points-panel">
+      <div class="panel-header">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Punkty
+          <span id="points-count" class="badge">0</span>
+        </h3>
+        <div class="panel-actions">
+          <button id="btn-clear-all" class="btn btn-sm btn-danger" title="Usuń wszystkie punkty">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            Wyczyść
+          </button>
+        </div>
+      </div>
+
+      <!-- Points list -->
+      <div id="points-list" class="points-list">
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p>Brak punktów</p>
+          <p class="text-muted">Wgraj obraz i klikaj, aby dodawać</p>
+        </div>
+      </div>
+
+      <!-- Code generation -->
+      <div class="panel-footer">
+        <button id="btn-generate-code" class="btn btn-primary btn-block" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Generuj kod HTML / CSS / JS
+        </button>
+        <button id="btn-generate-sve" class="btn btn-block btn-sve" disabled style="margin-top:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Generuj kod SVE (Shoper module)
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ═══════════════════════════ CODE MODAL ═══════════════════════════ -->
+  <div id="code-modal" class="modal-overlay hidden">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Kod HTML / CSS / JS
+        </h3>
+        <button id="btn-close-modal" class="btn btn-icon modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab active" data-tab="all">Wszystko</button>
+          <button class="tab" data-tab="html">HTML</button>
+          <button class="tab" data-tab="css">CSS</button>
+          <button class="tab" data-tab="js">JavaScript</button>
+        </div>
+        <div class="tab-content">
+          <pre id="code-all" class="code-block active"><code></code></pre>
+          <pre id="code-html" class="code-block"><code></code></pre>
+          <pre id="code-css" class="code-block"><code></code></pre>
+          <pre id="code-js" class="code-block"><code></code></pre>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-copy-code" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Kopiuj aktywną zakładkę
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ SVE CODE MODAL ═══════════════════════════ -->
+  <div id="sve-modal" class="modal-overlay hidden">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Moduł Shoper SVE — gotowy do wklejenia
+        </h3>
+        <button id="btn-close-sve-modal" class="btn btn-icon modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Step-by-step guide -->
+        <div class="sve-guide">
+          <div class="sve-guide-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Jak wkleić do Shopera? Kopiuj każdą zakładkę i wklej do odpowiedniego pola:
+          </div>
+          <div class="sve-guide-steps">
+            <span class="sve-step"><b>1.</b> Twig → pole <em>Twig</em></span>
+            <span class="sve-step-sep">→</span>
+            <span class="sve-step"><b>2.</b> JS → pole <em>JS</em></span>
+            <span class="sve-step-sep">→</span>
+            <span class="sve-step"><b>3.</b> Konfiguracja JSON → pole <em>Konfiguracja JSON</em></span>
+            <span class="sve-step-sep">→</span>
+            <span class="sve-step"><b>4.</b> Tłumaczenia JSON → pole <em>Tłumaczenia JSON</em></span>
+          </div>
+        </div>
+
+        <div class="tabs" id="sve-tabs">
+          <button class="tab active" data-sve-tab="twig">① Twig</button>
+          <button class="tab" data-sve-tab="js">② JS</button>
+          <button class="tab" data-sve-tab="schema">③ Konfiguracja JSON</button>
+          <button class="tab" data-sve-tab="translations">④ Tłumaczenia JSON</button>
+          <button class="tab" data-sve-tab="points">📋 Punkty</button>
+        </div>
+        <div class="tab-content">
+          <pre id="sve-twig" class="code-block active"><code></code></pre>
+          <pre id="sve-js" class="code-block"><code></code></pre>
+          <pre id="sve-schema" class="code-block"><code></code></pre>
+          <pre id="sve-translations" class="code-block"><code></code></pre>
+          <pre id="sve-points" class="code-block"><code></code></pre>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-copy-sve" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Kopiuj aktywną zakładkę
+          </button>
+          <button id="btn-download-sve" class="btn btn-ghost">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Pobierz pliki
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ TOAST ═══════════════════════════ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="json-import-input" accept=".json" hidden />
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+[
+  {
+    "label": "Treść",
+    "state": "unfolded",
+    "elements": [
+      {
+        "type": "text",
+        "name": "label",
+        "label": "Etykieta pod ikoną",
+        "defaultValue": "Serwis",
+        "supportsTranslations": true
+      },
+      {
+        "type": "text",
+        "name": "link",
+        "label": "Adres URL",
+        "defaultValue": "/"
+      },
+      {
+        "type": "select",
+        "name": "iconType",
+        "label": "Rodzaj ikony",
+        "defaultValue": "system",
+        "options": {
+          "selectOptions": [
+            { "key": "system", "label": "Systemowa (Shoper)" },
+            { "key": "custom", "label": "Własna z pliku" }
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "name": "systemIcon",
+        "label": "Nazwa ikony systemowej",
+        "defaultValue": "icon-tool"
+      },
+      {
+        "type": "imageUpload",
+        "name": "customIcon",
+        "label": "Własny plik SVG / Obraz",
+        "options": {
+          "allowedExtensions": ["svg", "png", "webp", "gif", "jpeg", "jpg"]
+        }
+      }
+    ]
+  },
+  {
+    "label": "Układ (Cały Box)",
+    "state": "folded",
+    "elements": [
+      {
+        "type": "number",
+        "name": "marginTop",
+        "label": "Margines górny (px)",
+        "defaultValue": 0,
+        "options": { "postfix": "px" }
+      },
+      {
+        "type": "number",
+        "name": "marginBottom",
+        "label": "Margines dolny (px)",
+        "defaultValue": 0,
+        "options": { "postfix": "px" }
+      },
+      {
+        "type": "number",
+        "name": "marginLeft",
+        "label": "Margines lewy (px)",
+        "defaultValue": 0,
+        "options": { "postfix": "px" }
+      },
+      {
+        "type": "number",
+        "name": "marginRight",
+        "label": "Margines prawy (px)",
+        "defaultValue": 16,
+        "options": { "postfix": "px" }
+      }
+    ]
+  },
+  {
+    "label": "Ikona (Odstępy)",
+    "state": "folded",
+    "elements": [
+      {
+        "type": "number",
+        "name": "iconSize",
+        "label": "Wymiar ikony (Szerokość / Wysokość)",
+        "defaultValue": 24,
+        "options": { "postfix": "px" }
+      },
+      {
+        "type": "number",
+        "name": "iconMarginBottom",
+        "label": "Odstęp ikony od tekstu",
+        "defaultValue": 8,
+        "options": { "postfix": "px" }
+      }
+    ]
+  },
+  {
+    "label": "Typografia i Kolory",
+    "state": "folded",
+    "elements": [
+      {
+        "type": "select",
+        "name": "fontWeight",
+        "label": "Grubość czcionki",
+        "defaultValue": "400",
+        "options": {
+          "selectOptions": [
+            { "key": "400", "label": "Normal (400)" },
+            { "key": "500", "label": "Medium (500)" },
+            { "key": "600", "label": "Semi-Bold (600)" },
+            { "key": "700", "label": "Bold (700)" }
+          ]
+        }
+      },
+      {
+        "type": "number",
+        "name": "fontSize",
+        "label": "Rozmiar czcionki (px)",
+        "defaultValue": 14,
+        "options": { "postfix": "px" }
+      },
+      {
+        "type": "colorPicker",
+        "name": "textColor",
+        "label": "Kolor tekstu i ikony"
+      },
+      {
+        "type": "colorPicker",
+        "name": "hoverColor",
+        "label": "Kolor po najechaniu myszką"
+      }
+    ]
+  }
+]
